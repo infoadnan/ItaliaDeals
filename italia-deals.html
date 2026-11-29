@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Italia Deals</title>
+<style>
+:root{--bg:#f5f5f7;--surf:#fff;--surf2:#f0f0f3;--tx:#1d1d1f;--tx2:#6e6e73;--line:#e4e4e8;--ac:#0071e3;--ok:#1a9b4a;--bad:#d93025;--sh:0 1px 2px rgba(0,0,0,.05),0 8px 24px rgba(0,0,0,.06);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0d;--surf:#161618;--surf2:#232326;--tx:#f5f5f7;--tx2:#98989f;--line:#2b2b2f;--ac:#2997ff;--ok:#3ddc7a;--bad:#ff6b60;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0d;--surf:#161618;--surf2:#232326;--tx:#f5f5f7;--tx2:#98989f;--line:#2b2b2f;--ac:#2997ff;--ok:#3ddc7a;--bad:#ff6b60;--sh:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:300px 1fr;height:100%}
+aside{background:var(--surf);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.brand{padding:22px 20px 12px;font-size:21px;font-weight:700;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.brand i{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#009246 33%,#fff 33% 66%,#ce2b37 66%);box-shadow:inset 0 0 0 1px var(--line)}
+.search{margin:0 16px 10px;position:relative}
+.search input,.fil input,.fil select{width:100%;background:var(--surf2);border:1px solid transparent;border-radius:12px;padding:10px 14px;outline:none;transition:.2s}
+.search input:focus,.fil input:focus,.fil select:focus{border-color:var(--ac);background:var(--surf)}
+.list{overflow:auto;padding:4px 10px 16px;flex:1}
+.st{position:relative;display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:68px;margin-bottom:10px;padding:12px 14px;border-radius:16px;color:var(--fg);text-align:left;cursor:pointer;background-size:150px 60px,cover;box-shadow:0 1px 2px rgba(0,0,0,.12);transition:.22s}
+.st:hover{transform:translateY(-2px) scale(1.01);box-shadow:0 10px 24px rgba(0,0,0,.22)}.st.on{box-shadow:0 0 0 3px var(--surf),0 0 0 5px var(--c),0 10px 24px rgba(0,0,0,.25)}.nm2{font-weight:800;font-size:17px;letter-spacing:-.02em;line-height:1.1;text-shadow:0 1px 2px rgba(0,0,0,.2)}.ct{font-size:12px;opacity:.85}
+.logo{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.st small{opacity:.7;margin-left:auto}.logo.w{width:120px;height:36px;border-radius:9px;font-size:14px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden}.st.on .logo{box-shadow:0 0 0 2px #fff}.star{position:absolute;top:8px;right:10px;border:0;background:none;font-size:18px;color:var(--fg);opacity:.55}.star.f{opacity:1;color:#f5a623}
+main{overflow:auto;min-width:0}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(18px);padding:18px 28px 12px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h1{margin:0;font-size:28px;letter-spacing:-.03em;flex:1;min-width:200px}
+.btn{border:1px solid var(--line);background:var(--surf);border-radius:999px;padding:8px 14px;transition:.18s}
+.btn:hover{transform:translateY(-1px);box-shadow:var(--sh)}.btn.on{background:var(--tx);color:var(--bg)}
+.tabs{display:inline-flex;background:var(--surf2);border-radius:999px;padding:3px;margin-top:12px}
+.tabs button{border:0;background:none;border-radius:999px;padding:7px 16px;color:var(--tx2);font-weight:600}
+.tabs button.on{background:var(--surf);color:var(--tx);box-shadow:var(--sh)}
+.fil{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:12px}
+.meta{padding:14px 28px 0;color:var(--tx2);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;padding:18px 28px 40px}
+.card{background:var(--surf);border-radius:20px;box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column;transition:.25s;animation:in .4s both}
+.card:hover{transform:translateY(-4px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.img{height:150px;background:var(--surf2);display:grid;place-items:center;font-size:54px;position:relative}
+.img img{width:100%;height:100%;object-fit:contain}
+.badge{position:absolute;top:10px;left:10px;background:var(--bad);color:#fff;font-weight:700;border-radius:999px;padding:3px 10px;font-size:13px}
+.heart{position:absolute;top:8px;right:8px;border:0;background:var(--surf);border-radius:50%;width:32px;height:32px;box-shadow:var(--sh)}
+.body{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nm{font-weight:600;line-height:1.3}.sub{color:var(--tx2);font-size:12.5px}
+.pr{display:flex;align-items:baseline;gap:8px;margin-top:auto}.pr b{font-size:24px;letter-spacing:-.02em}.pr s{color:var(--tx2)}
+.src{font-size:11.5px;color:var(--tx2);border-top:1px solid var(--line);padding-top:8px}.src a{color:var(--ac);text-decoration:none}
+.empty{margin:40px 28px;padding:36px;background:var(--surf);border:1px dashed var(--line);border-radius:22px;text-align:center;color:var(--tx2);max-width:640px}
+.empty h2{color:var(--tx);margin:0 0 8px;letter-spacing:-.02em}
+.cmp{background:var(--surf);border-radius:20px;box-shadow:var(--sh);padding:16px;animation:in .4s both}
+.cmp div.l{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}.best{color:var(--ok);font-weight:700}
+dialog{border:0;border-radius:22px;background:var(--surf);color:var(--tx);max-width:560px;width:calc(100% - 32px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(0,0,0,.45);backdrop-filter:blur(4px)}
+textarea{width:100%;height:170px;background:var(--surf2);border:1px solid var(--line);border-radius:12px;padding:10px;font:12px ui-monospace,monospace}
+pre{background:var(--surf2);padding:10px;border-radius:10px;overflow:auto;font-size:11.5px}
+.menu{display:none}
+@media(max-width:820px){.app{grid-template-columns:78px 1fr}.brand{font-size:0;padding:14px 0 8px;justify-content:center}.search{display:none}.list{padding:4px 6px 16px}.st{min-height:52px;padding:8px 4px;align-items:center;text-align:center;margin-bottom:8px;border-radius:12px}.nm2{font-size:11px}.ct,.star{display:none}.top,.meta,.grid{padding-left:14px;padding-right:14px}.empty{margin:24px 14px}h1{font-size:22px}}
+</style></head><body>
+<div class="app">
+<aside id="side"><div class="brand"><i></i>Italia Deals</div>
+<div class="search"><input id="sq" placeholder="Search products…"></div>
+<div class="list" id="stores"></div></aside>
+<main><div class="top">
+<div class="row"><button class="btn menu" id="menu" aria-label="Menu">☰</button><h1 id="title">All supermarkets</h1>
+<button class="btn" id="cmpBtn">⚖︎ Compare</button><button class="btn" id="favBtn">★ Saved</button><button class="btn" id="impBtn">⇪ Data</button><button class="btn" id="theme" aria-label="Theme">◐</button></div>
+<div class="row" style="justify-content:space-between"><div class="tabs" id="tabs"><button data-t="today">Today</button><button data-t="week">This Week</button><button data-t="up">Upcoming</button><button data-t="recent">Recent prices</button></div></div>
+<div class="fil"><input id="q" placeholder="Search products across all stores…"><select id="cat"><option value="">All categories</option></select>
+<input id="maxp" type="number" min="0" step="0.1" placeholder="Max price €"><select id="mind"><option value="0">Any discount</option><option value="20">20%+</option><option value="30">30%+</option><option value="40">40%+</option><option value="50">50%+</option></select>
+<select id="sort"><option value="disc">Biggest discount</option><option value="low">Lowest price</option><option value="end">Ending soon</option></select></div></div>
+<div class="meta" id="meta"></div><div id="out"></div></main></div>
+<dialog id="dlg"><h2 style="margin-top:0">Offers data</h2>
+<p class="sub">Offers are never invented. Paste a JSON array of verified offers collected by your ingestion job (one adapter per store). Every offer needs a <code>source</code> URL and an <code>updatedAt</code> date.</p>
+<pre>{"store":"lidl","name":"…","category":"…","price":1.99,"originalPrice":2.49,
+"validFrom":"2026-11-30","validTo":"2026-12-06",
+"source":"https://…","updatedAt":"2026-11-29","image":"data:… (optional)"}</pre>
+<textarea id="json" placeholder="[ … ]"></textarea><p class="sub" id="imsg"></p>
+<div class="row" style="justify-content:flex-end"><button class="btn" id="clr">Clear data</button><button class="btn" id="cls">Close</button><button class="btn on" id="load">Load offers</button></div></dialog>
+<script>
+// ---- Store registry (add a store = add one entry + an adapter that emits offers in the schema) ----
+const STORES=[["lidl","Lidl","#0050aa","https://www.lidl.it"],["eurospin","Eurospin","#e30613","https://www.eurospin.it"],["conad","Conad","#d71920","https://www.conad.it"],["esselunga","Esselunga","#c8102e","https://www.esselunga.it"],["carrefour","Carrefour","#004e9f","https://www.carrefour.it"],["coop","Coop","#e2001a","https://www.coop.it"],["aldi","Aldi","#00005f","https://www.aldi.it"],["md","MD","#e4002b","https://www.mdspa.it"],["pam","Pam","#d6001c","https://www.pampanorama.it"],["tigros","Tigros","#e30613","https://www.tigros.it"],["bennet","Bennet","#e2001a","https://www.bennet.com"]].map(([id,name,color,url])=>({id,name,color,url,fg:id==="lidl"?"#fff200":"#fff"}));
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const S={store:"all",tab:"today",cmp:false,favOnly:false,offers:[],favP:[],favS:[]};
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+S.offers=ls.get("id.offers",[]);S.favP=ls.get("id.favP",[]);S.favS=ls.get("id.favS",[]);
+const th=ls.get("id.theme",null);if(th)document.documentElement.dataset.theme=th;
+const today=()=>new Date().toISOString().slice(0,10);
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+const eur=n=>n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
+const dfmt=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const emoji={fruit:"🍎",vegetables:"🥕",meat:"🥩",fish:"🐟",dairy:"🧀",bakery:"🥖",drinks:"🥤",household:"🧴",pasta:"🍝",snacks:"🍫",frozen:"🧊"};
+const sid=id=>STORES.find(s=>s.id===id);
+const pat=s=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='150' height='60'><text x='4' y='38' font-family='Arial Black,Arial,sans-serif' font-weight='900' font-size='22' fill='${s.fg||"#fff"}' fill-opacity='.14' transform='rotate(-12 70 30)'>${s.name}</text></svg>`).replace(/'/g,"%27").replace(/\(/g,"%28").replace(/\)/g,"%29");
+const disc=o=>o.originalPrice>o.price?Math.round((1-o.price/o.originalPrice)*100):0;
+const key=o=>o.productKey||o.name.toLowerCase().replace(/[^a-z0-9àèéìòù ]/g,"").replace(/\s+/g," ").trim();
+const oid=o=>o.id||(o.store+"|"+key(o)+"|"+o.validFrom);
+function phase(o){if(o.kind==="observed")return"recent";const t=today();if(o.validTo<t)return"expired";if(o.validFrom>t)return"up";return days(o.validFrom,o.validTo)<=1?"today":"week"}
+function valid(o){return o&&sid(o.store)&&o.name&&typeof o.price==="number"&&o.validFrom&&o.validTo&&/^https?:\/\//.test(o.source||"")&&o.updatedAt}
+// ---- Sidebar ----
+function renderStores(){const cnt=id=>S.offers.filter(o=>o.store===id&&phase(o)!=="expired").length;
+const rows=[{id:"all",name:"All supermarkets",color:"#1d1d1f",n:S.offers.filter(o=>phase(o)!=="expired").length},...STORES.map(s=>({...s,n:cnt(s.id)}))];
+$("#stores").innerHTML=rows.map(s=>`<div class="st ${S.store===s.id?"on":""}" data-id="${s.id}" role="button" tabindex="0" style="--c:${s.color};--fg:${s.fg||"#fff"};background-image:url(${pat(s)}),linear-gradient(135deg,${s.color},color-mix(in srgb,${s.color} 68%,#000));background-repeat:repeat,no-repeat"><div class="nm2">${esc(s.name)}</div><div class="ct">${s.n} offers</div>${s.id==="all"?"":`<button class="star ${S.favS.includes(s.id)?"f":""}" data-f="${s.id}" aria-label="Favourite">★</button>`}</div>`).join("")}
+// ---- Main ----
+function filtered(){const q=$("#q").value.toLowerCase(),c=$("#cat").value,mp=parseFloat($("#maxp").value),md=+$("#mind").value;
+let r=S.offers.filter(o=>{const p=phase(o);if(p==="expired")return false;
+if(S.favOnly)return S.favP.includes(oid(o))||S.favS.includes(o.store);
+if(!q&&S.store!=="all"&&o.store!==S.store)return false;
+if(S.store!=="all"&&q===""&&o.store!==S.store)return false;
+if(!S.cmp&&!q&&p!==S.tab)return false;
+if(q&&!(o.name+" "+(o.brand||"")).toLowerCase().includes(q))return false;
+if(c&&o.category!==c)return false;if(mp&&o.price>mp)return false;if(disc(o)<md)return false;return true});
+const so=$("#sort").value;r.sort((a,b)=>so==="low"?a.price-b.price:so==="end"?a.validTo.localeCompare(b.validTo):disc(b)-disc(a));return r}
+function card(o,i){const s=sid(o.store),d=disc(o),f=S.favP.includes(oid(o));
+const img=o.image&&/^(data:image\/|https:\/\/images\.openfoodfacts\.org\/)/.test(o.image)?`<img src="${esc(o.image)}" alt="">`:(emoji[(o.category||"").toLowerCase()]||"🛒");
+return`<div class="card" style="animation-delay:${Math.min(i,12)*30}ms"><div class="img">${img}${d?`<span class="badge">−${d}%</span>`:""}<button class="heart" data-p="${esc(oid(o))}" aria-label="Save">${f?"♥":"♡"}</button></div>
+<div class="body"><div class="sub" style="display:flex;gap:6px;align-items:center"><span class="logo" style="width:18px;height:18px;font-size:10px;border-radius:5px;background:${s.color}">${esc(s.name[0])}</span>${esc(s.name)}${o.category?" · "+esc(o.category):""}</div>
+<div class="nm">${esc(o.name)}</div>${o.unit?`<div class="sub">${esc(o.unit)}</div>`:""}
+<div class="pr"><b>${eur(o.price)}</b>${d?`<s>${eur(o.originalPrice)}</s>`:""}</div>
+<div class="sub">${o.kind==="observed"?"Shelf price seen "+dfmt(o.validFrom)+" (crowdsourced)":"Valid "+dfmt(o.validFrom)+" – "+dfmt(o.validTo)}</div>
+<div class="src">Source: <a href="${esc(o.source)}" target="_blank" rel="noopener">${esc(new URL(o.source).hostname.replace(/^www\./,""))}</a> · Updated ${esc(o.updatedAt)}</div></div></div>`}
+function render(){renderStores();const cats=[...new Set(S.offers.map(o=>o.category).filter(Boolean))].sort(),cs=$("#cat"),cv=cs.value;
+cs.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option ${c===cv?"selected":""}>${esc(c)}</option>`).join("");
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab&&!S.cmp));
+$("#cmpBtn").classList.toggle("on",S.cmp);$("#favBtn").classList.toggle("on",S.favOnly);
+const st=sid(S.store);$("#title").textContent=S.favOnly?"Saved":S.cmp?"Price comparison":st?st.name:"All supermarkets";
+const r=filtered(),out=$("#out"),last=S.offers.map(o=>o.updatedAt).sort().pop();
+$("#meta").textContent=S.offers.length?`${r.length} offers · data last updated ${last}`:"No live data loaded · last updated: never";
+if(!S.offers.length||!r.length){const nodata=!S.offers.length;
+out.innerHTML=`<div class="empty"><h2>${nodata?"No verified offers yet":"No offers match"}</h2><p>${nodata?"Live data isn’t connected, so nothing is shown rather than inventing prices. Connect an ingestion job and load its output under <b>Data</b>.":"Try another tab, store or filter."}</p>${st?`<p>Check ${esc(st.name)}’s official flyer: <a style="color:var(--ac)" href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.url.replace("https://www.",""))}</a></p>`:""}</div>`;return}
+if(S.cmp){const g={};r.forEach(o=>(g[key(o)]??=[]).push(o));
+const rows=Object.values(g).filter(a=>new Set(a.map(o=>o.store)).size>1);
+out.innerHTML=rows.length?`<div class="grid">${rows.map(a=>{a.sort((x,y)=>x.price-y.price);return`<div class="cmp"><div class="nm">${esc(a[0].name)}</div>${a.map((o,i)=>`<div class="l ${i?"":"best"}"><span>${esc(sid(o.store).name)} <span class="sub">to ${dfmt(o.validTo)}</span></span><span>${eur(o.price)}</span></div>`).join("")}</div>`}).join("")}</div>`:`<div class="empty"><h2>Nothing to compare yet</h2><p>Comparison needs the same product (matching name or productKey) at two or more stores.</p></div>`;return}
+out.innerHTML=`<div class="grid">${r.map(card).join("")}</div>`}
+// ---- Events ----
+$("#stores").onclick=e=>{const f=e.target.closest("[data-f]");if(f){const id=f.dataset.f;S.favS=S.favS.includes(id)?S.favS.filter(x=>x!==id):[...S.favS,id];ls.set("id.favS",S.favS);render();return}
+const s=e.target.closest(".st");if(s){S.store=s.dataset.id;S.cmp=false;S.favOnly=false;$("#side").classList.remove("open");render()}};
+$("#out").onclick=e=>{const h=e.target.closest("[data-p]");if(h){const id=h.dataset.p;S.favP=S.favP.includes(id)?S.favP.filter(x=>x!==id):[...S.favP,id];ls.set("id.favP",S.favP);render()}};
+$("#tabs").onclick=e=>{const t=e.target.dataset.t;if(t){S.tab=t;S.cmp=false;S.favOnly=false;render()}};
+["q","cat","maxp","mind","sort"].forEach(i=>$("#"+i).addEventListener("input",render));$("#sq").oninput=e=>{$("#q").value=e.target.value;render()};
+$("#cmpBtn").onclick=()=>{S.cmp=!S.cmp;S.favOnly=false;render()};$("#favBtn").onclick=()=>{S.favOnly=!S.favOnly;S.cmp=false;render()};
+$("#menu").onclick=()=>$("#side").classList.toggle("open");
+$("#theme").onclick=()=>{const d=getComputedStyle(document.documentElement).colorScheme==="dark",n=d?"light":"dark";document.documentElement.dataset.theme=n;ls.set("id.theme",n)};
+$("#impBtn").onclick=()=>{$("#imsg").textContent=S.offers.length?`${S.offers.length} offers loaded.`:"";$("#dlg").showModal()};
+$("#cls").onclick=()=>$("#dlg").close();
+$("#clr").onclick=()=>{S.offers=[];ls.set("id.offers",[]);$("#imsg").textContent="Cleared.";render()};
+$("#load").onclick=()=>{try{const a=JSON.parse($("#json").value);if(!Array.isArray(a))throw 0;const ok=a.filter(valid),bad=a.length-ok.length;
+const m=new Map(S.offers.map(o=>[oid(o),o]));ok.forEach(o=>m.set(oid(o),o));S.offers=[...m.values()];ls.set("id.offers",S.offers);
+$("#imsg").textContent=`Loaded ${ok.length} offers${bad?`, rejected ${bad} (missing price, dates, source or updatedAt)`:""}.`;render()}catch(e){$("#imsg").textContent="Invalid JSON."}};
+render();
+fetch("offers.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const a=Array.isArray(j)?j:(j&&j.offers)||[];const ok=a.filter(valid);if(!ok.length)return;const m=new Map(S.offers.map(o=>[oid(o),o]));ok.forEach(o=>m.set(oid(o),o));S.offers=[...m.values()];ls.set("id.offers",S.offers);if(!S.offers.some(o=>o.kind!=="observed"))S.tab="recent";render()}).catch(()=>{});
+</script></body></html>
