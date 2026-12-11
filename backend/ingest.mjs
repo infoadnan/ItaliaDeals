@@ -37,5 +37,30 @@ for (let page = 1; page <= PAGES; page++) {
     });
   }
 }
+// Source 2: Apify flyer actor (Conad, Lidl, Aldi, Eurospin, MD) - needs APIFY_TOKEN secret.
+// Real promo flyers: sale price, original price, validity dates. Third-party community actor: check its terms.
+if (process.env.APIFY_TOKEN) {
+  try {
+    const r = await fetch(`https://api.apify.com/v2/acts/ayrtondavoli97~italy-grocery-deals-weekly-ads-scraper/run-sync-get-dataset-items?token=${process.env.APIFY_TOKEN}`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ catena: "tutti", keyword: "", structuredOnly: true, maxItemsPerChain: 150, maxTotalItems: 900 }),
+    });
+    if (!r.ok) throw new Error("Apify HTTP " + r.status);
+    const day = (v) => (v ? String(v).slice(0, 10) : null);
+    for (const p of await r.json()) {
+      const store = pick(p.chainSlug || p.catena);
+      const key = p.offerKey || p.offerId;
+      if (!store || !key || !p.name || typeof p.priceOfferValue !== "number" || !day(p.validFrom) || !day(p.validTo) || !p.sourcePageUrl) continue;
+      out.push({
+        id: `fl-${store}-${key}`, store, name: p.name, unit: p.format || undefined,
+        price: p.priceOfferValue,
+        originalPrice: p.priceOriginalValue > p.priceOfferValue ? p.priceOriginalValue : p.priceOfferValue,
+        validFrom: day(p.validFrom), validTo: day(p.validTo),
+        source: p.sourcePageUrl, updatedAt: day(p.scrapedAt) || today,
+      });
+    }
+  } catch (e) { console.error("Apify source failed:", e.message); }
+} else console.log("APIFY_TOKEN not set: skipping flyer source");
+
 writeFileSync("offers.json", JSON.stringify({ updatedAt: today, offers: out }));
 console.log(`wrote ${out.length} prices`);
