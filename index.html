@@ -69,23 +69,23 @@ pre{background:var(--surf2);padding:10px;border-radius:12px;overflow:auto;font-s
 </style></head><body>
 <div class="app">
 <aside id="side"><div class="brand"><i></i>Italia Deals</div>
-<div class="search"><input id="sq" placeholder="Search products…"></div>
+<div class="search"><input id="sq" data-ph="ph_sq" placeholder="Search products…"></div>
 <div class="list" id="stores"></div></aside>
 <main><div class="top">
 <div class="row"><button class="btn menu" id="menu" aria-label="Menu">☰</button><h1 id="title">All supermarkets</h1>
-<button class="btn" id="cmpBtn">⚖︎<span class="lb"> Compare</span></button><button class="btn" id="favBtn">★<span class="lb"> Saved</span></button><button class="btn" id="impBtn">⇪<span class="lb"> Data</span></button><button class="btn" id="theme" aria-label="Theme">◐</button></div>
-<div class="row" style="justify-content:space-between"><div class="tabs" id="tabs"><button data-t="all">All</button><button data-t="today">Today</button><button data-t="week">Week</button><button data-t="up">Upcoming</button><button data-t="recent">Prices</button></div></div>
-<div class="fil"><input id="q" placeholder="Search products across all stores…"><select id="cat"><option value="">All categories</option></select>
-<input id="maxp" type="number" min="0" step="0.1" placeholder="Max price €"><select id="mind"><option value="0">Any discount</option><option value="20">20%+</option><option value="30">30%+</option><option value="40">40%+</option><option value="50">50%+</option></select>
-<select id="sort"><option value="disc">Biggest discount</option><option value="low">Lowest price</option><option value="end">Ending soon</option></select></div></div>
-<div class="meta" id="meta"></div><div id="out"></div><div class="foot">Crowdsourced prices: Open Prices · Open Food Facts (ODbL)</div></main></div>
-<dialog id="dlg"><h2 style="margin-top:0">Offers data</h2>
-<p class="sub">Offers are never invented. Paste a JSON array of verified offers collected by your ingestion job (one adapter per store). Every offer needs a <code>source</code> URL and an <code>updatedAt</code> date.</p>
+<button class="btn" id="cmpBtn">⚖︎<span class="lb" data-i="compare" data-sp="1"> Compare</span></button><button class="btn" id="favBtn">★<span class="lb" data-i="saved" data-sp="1"> Saved</span></button><button class="btn" id="impBtn">⇪<span class="lb" data-i="data" data-sp="1"> Data</span></button><button class="btn" id="lang" aria-label="Language">EN</button><button class="btn" id="theme" aria-label="Theme">◐</button></div>
+<div class="row" style="justify-content:space-between"><div class="tabs" id="tabs"><button data-t="all" data-i="tab_all">All</button><button data-t="today" data-i="tab_today">Today</button><button data-t="week" data-i="tab_week">Week</button><button data-t="up" data-i="tab_up">Upcoming</button><button data-t="recent" data-i="tab_recent">Prices</button></div></div>
+<div class="fil"><input id="q" data-ph="ph_q" placeholder="Search products across all stores…"><select id="cat"><option value="">All categories</option></select>
+<input id="maxp" type="number" min="0" step="0.1" data-ph="ph_max" placeholder="Max price €"><select id="mind"><option value="0" data-i="disc_any">Any discount</option><option value="20">20%+</option><option value="30">30%+</option><option value="40">40%+</option><option value="50">50%+</option></select>
+<select id="sort"><option value="disc" data-i="s_disc">Biggest discount</option><option value="low" data-i="s_low">Lowest price</option><option value="end" data-i="s_end">Ending soon</option></select></div></div>
+<div class="meta" id="meta"></div><div id="out"></div><div class="foot" data-i="foot">Crowdsourced prices: Open Prices · Open Food Facts (ODbL)</div></main></div>
+<dialog id="dlg"><h2 style="margin-top:0" data-i="dlg_h">Offers data</h2>
+<p class="sub" data-i="dlg_p">Offers are never invented. Paste a JSON array of verified offers collected by your ingestion job (one adapter per store). Every offer needs a <code>source</code> URL and an <code>updatedAt</code> date.</p>
 <pre>{"store":"lidl","name":"…","category":"…","price":1.99,"originalPrice":2.49,
 "validFrom":"2026-11-30","validTo":"2026-12-06",
 "source":"https://…","updatedAt":"2026-11-29","image":"data:… (optional)"}</pre>
 <textarea id="json" placeholder="[ … ]"></textarea><p class="sub" id="imsg"></p>
-<div class="row" style="justify-content:flex-end"><button class="btn" id="clr">Clear data</button><button class="btn" id="cls">Close</button><button class="btn on" id="load">Load offers</button></div></dialog>
+<div class="row" style="justify-content:flex-end"><button class="btn" id="clr" data-i="clear">Clear data</button><button class="btn" id="cls" data-i="close">Close</button><button class="btn on" id="load" data-i="load">Load offers</button></div></dialog>
 <script>
 // ---- Store registry (add a store = add one entry + an adapter that emits offers in the schema) ----
 const STORES=[["lidl","Lidl","#0050aa","https://www.lidl.it"],["eurospin","Eurospin","#e30613","https://www.eurospin.it"],["conad","Conad","#d71920","https://www.conad.it"],["esselunga","Esselunga","#c8102e","https://www.esselunga.it"],["carrefour","Carrefour","#004e9f","https://www.carrefour.it"],["coop","Coop","#e2001a","https://www.coop.it"],["aldi","Aldi","#00005f","https://www.aldi.it"],["md","MD","#e4002b","https://www.mdspa.it"],["pam","Pam","#d6001c","https://www.pampanorama.it"],["tigros","Tigros","#e30613","https://www.tigros.it"],["bennet","Bennet","#e2001a","https://www.bennet.com"]].map(([id,name,color,url])=>({id,name,color,url,fg:id==="lidl"?"#fff200":"#fff"}));
@@ -94,10 +94,19 @@ const S={store:"all",tab:"all",page:1,cmp:false,favOnly:false,offers:[],favP:[],
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 S.offers=ls.get("id.offers",[]);S.favP=ls.get("id.favP",[]);S.favS=ls.get("id.favS",[]);
 const th=ls.get("id.theme",null);if(th)document.documentElement.dataset.theme=th;
+const I={en:{all:"All supermarkets",saved:"Saved",compare:"Compare",data:"Data",pc:"Price comparison",tab_all:"All",tab_today:"Today",tab_week:"Week",tab_up:"Upcoming",tab_recent:"Prices",ph_sq:"Search products…",ph_q:"Search products across all stores…",ph_max:"Max price €",cat_all:"All categories",disc_any:"Any discount",s_disc:"Biggest discount",s_low:"Lowest price",s_end:"Ending soon",foot:"Crowdsourced prices: Open Prices · Open Food Facts (ODbL)",dlg_h:"Offers data",dlg_p:"Offers are never invented. Paste a JSON array of verified offers collected by your ingestion job (one adapter per store). Every offer needs a <code>source</code> URL and an <code>updatedAt</code> date.",clear:"Clear data",close:"Close",load:"Load offers",n_off:"{n} offers",no_live:"No live data loaded · last updated: never",loading:"Loading live prices…",unreach:"Live API unreachable (network/CORS)",failed:"{n} requests failed",e1:"No verified offers yet",e2:"No offers match",e3:"Live data isn’t connected, so nothing is shown rather than inventing prices. Connect an ingestion job and load its output under <b>Data</b>.",e4:"Try another tab, store or filter.",flyer:"Check {name}’s official flyer:",c1:"Nothing to compare yet",c2:"Comparison needs the same product (matching name or productKey) at two or more stores.",to:"to {d}",src:"Source · updated {d}",srcl:"Source",prev:"‹ Prev",next:"Next ›",page:"Page {p} / {n}",imp_n:"{n} offers loaded.",cleared:"Cleared.",invalid:"Invalid JSON.",loaded:"Loaded {n} offers",rej:", rejected {b} (missing price, dates, source or updatedAt)"},
+it:{all:"Tutti i supermercati",saved:"Salvati",compare:"Confronta",data:"Dati",pc:"Confronto prezzi",tab_all:"Tutte",tab_today:"Oggi",tab_week:"Settimana",tab_up:"Prossime",tab_recent:"Prezzi",ph_sq:"Cerca prodotti…",ph_q:"Cerca prodotti in tutti i supermercati…",ph_max:"Prezzo max €",cat_all:"Tutte le categorie",disc_any:"Qualsiasi sconto",s_disc:"Sconto maggiore",s_low:"Prezzo più basso",s_end:"In scadenza",foot:"Prezzi della community: Open Prices · Open Food Facts (ODbL)",dlg_h:"Dati delle offerte",dlg_p:"Le offerte non vengono mai inventate. Incolla un array JSON di offerte verificate raccolte dal tuo processo di importazione (un adattatore per supermercato). Ogni offerta richiede un URL <code>source</code> e una data <code>updatedAt</code>.",clear:"Cancella dati",close:"Chiudi",load:"Carica offerte",n_off:"{n} offerte",no_live:"Nessun dato caricato · ultimo aggiornamento: mai",loading:"Caricamento prezzi…",unreach:"API non raggiungibile (rete/CORS)",failed:"{n} richieste non riuscite",e1:"Ancora nessuna offerta verificata",e2:"Nessuna offerta trovata",e3:"I dati live non sono collegati, quindi non mostriamo nulla invece di inventare prezzi. Collega un processo di importazione e carica il risultato da <b>Dati</b>.",e4:"Prova un’altra scheda, supermercato o filtro.",flyer:"Consulta il volantino ufficiale di {name}:",c1:"Ancora nulla da confrontare",c2:"Il confronto richiede lo stesso prodotto (stesso nome o productKey) in due o più supermercati.",to:"fino al {d}",src:"Fonte · aggiornato {d}",srcl:"Fonte",prev:"‹ Prec.",next:"Succ. ›",page:"Pagina {p} / {n}",imp_n:"{n} offerte caricate.",cleared:"Dati cancellati.",invalid:"JSON non valido.",loaded:"Caricate {n} offerte",rej:", {b} scartate (prezzo, date, fonte o updatedAt mancanti)"}};
+let LANG=ls.get("id.lang",(navigator.language||"en").toLowerCase().startsWith("it")?"it":"en");
+const tr=(k,v={})=>(I[LANG][k]??I.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??"");
+function applyLang(){document.documentElement.lang=LANG;
+document.querySelectorAll("[data-i]").forEach(e=>e.innerHTML=(e.dataset.sp?" ":"")+tr(e.dataset.i));
+document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=tr(e.dataset.ph));
+$("#lang").textContent=LANG.toUpperCase()}
+
 const today=()=>new Date().toISOString().slice(0,10);
 const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
-const eur=n=>n.toLocaleString("it-IT",{style:"currency",currency:"EUR"});
-const dfmt=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short"});
+const eur=n=>n.toLocaleString(LANG==="it"?"it-IT":"en-IE",{style:"currency",currency:"EUR"});
+const dfmt=d=>new Date(d).toLocaleDateString(LANG==="it"?"it-IT":"en-GB",{day:"numeric",month:"short"});
 const emoji={fruit:"🍎",vegetables:"🥕",meat:"🥩",fish:"🐟",dairy:"🧀",bakery:"🥖",drinks:"🥤",household:"🧴",pasta:"🍝",snacks:"🍫",frozen:"🧊"};
 const sid=id=>STORES.find(s=>s.id===id);
 const logoSrc=(s,t)=>[`logos/${s.id}.png`,`logos/${s.id}.svg`,"https://t3.gstatic.com/faviconV2?client=SOCIAL&type=FAVICON&fallback_opts=TYPE,SIZE,URL&size=128&url="+encodeURIComponent(s.url)][t]||null;
@@ -109,7 +118,7 @@ function phase(o){if(o.kind==="observed")return"recent";const t=today();if(o.val
 function valid(o){return o&&sid(o.store)&&o.name&&typeof o.price==="number"&&o.validFrom&&o.validTo&&/^https?:\/\//.test(o.source||"")&&o.updatedAt}
 // ---- Sidebar ----
 function renderStores(){const cnt=id=>S.offers.filter(o=>o.store===id&&phase(o)!=="expired").length;
-const rows=[{id:"all",name:"All supermarkets",color:"#1d1d1f",n:S.offers.filter(o=>phase(o)!=="expired").length},...STORES.map(s=>({...s,n:cnt(s.id)}))];
+const rows=[{id:"all",name:tr("all"),color:"#1d1d1f",n:S.offers.filter(o=>phase(o)!=="expired").length},...STORES.map(s=>({...s,n:cnt(s.id)}))];
 $("#stores").innerHTML=rows.map(s=>`<div class="st ${S.store===s.id?"on":""}" data-id="${s.id}" title="${esc(s.name)}" role="button" tabindex="0" style="--c:${s.color};--fg:#1d1d1f">${s.id==="all"?'<span class="lg0">🇮🇹</span>':`<img class="lg" alt="${esc(s.name)}" data-id="${s.id}" data-try="0" src="${logoSrc(s,0)}">`}<span class="ct">${s.n}</span>${s.id==="all"?"":`<button class="star ${S.favS.includes(s.id)?"f":""}" data-f="${s.id}" aria-label="Favourite">★</button>`}</div>`).join("")}
 // ---- Main ----
 function filtered(){const q=$("#q").value.toLowerCase(),c=$("#cat").value,mp=parseFloat($("#maxp").value),md=+$("#mind").value;
@@ -126,22 +135,22 @@ const img=o.image&&/^(data:image\/|https:\/\/)/.test(o.image)?`<img src="${esc(o
 return`<div class="card" style="animation-delay:${Math.min(i,12)*30}ms"><div class="img">${img}${d?`<span class="badge">−${d}%</span>`:""}<button class="heart" data-p="${esc(oid(o))}" aria-label="Save">${f?"♥":"♡"}</button></div>
 <div class="body"><span class="chip" style="--c:${s.color}"><i></i>${esc(s.name)}</span><div class="nm">${esc(o.name)}</div>${o.unit?`<div class="sub">${esc(o.unit)}</div>`:""}
 <div class="pr"><b>${eur(o.price)}</b>${d?`<s>${eur(o.originalPrice)}</s>`:""}</div>${o.kind!=="observed"?`<div class="sub">${dfmt(o.validFrom)} – ${dfmt(o.validTo)}</div>`:""}
-<a class="srcl" href="${esc(o.source)}" target="_blank" rel="noopener" title="Source · updated ${esc(o.updatedAt)}" aria-label="Source">↗</a></div></div>`}
+<a class="srcl" href="${esc(o.source)}" target="_blank" rel="noopener" title="${esc(tr("src",{d:o.updatedAt}))}" aria-label="${esc(tr("srcl"))}">↗</a></div></div>`}
 function render(){renderStores();const cats=[...new Set(S.offers.map(o=>o.category).filter(Boolean))].sort(),cs=$("#cat"),cv=cs.value;
-cs.innerHTML='<option value="">All categories</option>'+cats.map(c=>`<option ${c===cv?"selected":""}>${esc(c)}</option>`).join("");
+cs.innerHTML=`<option value="">${tr("cat_all")}</option>`+cats.map(c=>`<option ${c===cv?"selected":""}>${esc(c)}</option>`).join("");
 document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.t===S.tab&&!S.cmp));
 $("#cmpBtn").classList.toggle("on",S.cmp);$("#favBtn").classList.toggle("on",S.favOnly);
-const st=sid(S.store);$("#title").textContent=S.favOnly?"Saved":S.cmp?"Price comparison":st?st.name:"All supermarkets";
+const st=sid(S.store);$("#title").textContent=S.favOnly?tr("saved"):S.cmp?tr("pc"):st?st.name:tr("all");
 const k=[S.store,S.tab,S.cmp,S.favOnly,$("#q").value,$("#cat").value,$("#maxp").value,$("#mind").value,$("#sort").value].join("|");if(k!==S.k){S.k=k;S.page=1}
 const r=filtered(),out=$("#out"),last=S.offers.map(o=>o.updatedAt).sort().pop();
-$("#meta").textContent=(S.offers.length?`${r.length} offers · ${last}`:"No live data loaded · last updated: never")+(S.status?" · "+S.status:"");
+$("#meta").textContent=(S.offers.length?`${tr("n_off",{n:r.length})} · ${last}`:tr("no_live"))+(S.status?" · "+tr(S.status.k,S.status.v):"");
 if(!S.offers.length||!r.length){const nodata=!S.offers.length;
-out.innerHTML=`<div class="empty"><h2>${nodata?"No verified offers yet":"No offers match"}</h2><p>${nodata?"Live data isn’t connected, so nothing is shown rather than inventing prices. Connect an ingestion job and load its output under <b>Data</b>.":"Try another tab, store or filter."}</p>${st?`<p>Check ${esc(st.name)}’s official flyer: <a style="color:var(--ac)" href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.url.replace("https://www.",""))}</a></p>`:""}</div>`;return}
+out.innerHTML=`<div class="empty"><h2>${nodata?tr("e1"):tr("e2")}</h2><p>${nodata?tr("e3"):tr("e4")}</p>${st?`<p>${tr("flyer",{name:esc(st.name)})} <a style="color:var(--ac)" href="${esc(st.url)}" target="_blank" rel="noopener">${esc(st.url.replace("https://www.",""))}</a></p>`:""}</div>`;return}
 if(S.cmp){const g={};r.forEach(o=>(g[key(o)]??=[]).push(o));
 const rows=Object.values(g).filter(a=>new Set(a.map(o=>o.store)).size>1);
-out.innerHTML=rows.length?`<div class="grid">${rows.map(a=>{a.sort((x,y)=>x.price-y.price);return`<div class="cmp"><div class="nm">${esc(a[0].name)}</div>${a.map((o,i)=>`<div class="l ${i?"":"best"}"><span>${esc(sid(o.store).name)} <span class="sub">to ${dfmt(o.validTo)}</span></span><span>${eur(o.price)}</span></div>`).join("")}</div>`}).join("")}</div>`:`<div class="empty"><h2>Nothing to compare yet</h2><p>Comparison needs the same product (matching name or productKey) at two or more stores.</p></div>`;return}
+out.innerHTML=rows.length?`<div class="grid">${rows.map(a=>{a.sort((x,y)=>x.price-y.price);return`<div class="cmp"><div class="nm">${esc(a[0].name)}</div>${a.map((o,i)=>`<div class="l ${i?"":"best"}"><span>${esc(sid(o.store).name)} <span class="sub">${tr("to",{d:dfmt(o.validTo)})}</span></span><span>${eur(o.price)}</span></div>`).join("")}</div>`}).join("")}</div>`:`<div class="empty"><h2>${tr("c1")}</h2><p>${tr("c2")}</p></div>`;return}
 const pages=Math.max(1,Math.ceil(r.length/50));if(S.page>pages)S.page=pages;const pg=r.slice((S.page-1)*50,S.page*50);
-out.innerHTML=`<div class="grid">${pg.map(card).join("")}</div>${pages>1?`<div class="pager"><button class="btn" data-pg="-1" ${S.page<=1?"disabled":""}>‹ Prev</button><span>Page ${S.page} / ${pages}</span><button class="btn" data-pg="1" ${S.page>=pages?"disabled":""}>Next ›</button></div>`:""}`}
+out.innerHTML=`<div class="grid">${pg.map(card).join("")}</div>${pages>1?`<div class="pager"><button class="btn" data-pg="-1" ${S.page<=1?"disabled":""}>${tr("prev")}</button><span>${tr("page",{p:S.page,n:pages})}</span><button class="btn" data-pg="1" ${S.page>=pages?"disabled":""}>${tr("next")}</button></div>`:""}`}
 // ---- Events ----
 $("#stores").onclick=e=>{const f=e.target.closest("[data-f]");if(f){const id=f.dataset.f;S.favS=S.favS.includes(id)?S.favS.filter(x=>x!==id):[...S.favS,id];ls.set("id.favS",S.favS);render();return}
 const s=e.target.closest(".st");if(s){S.store=s.dataset.id;S.cmp=false;S.favOnly=false;$("#side").classList.remove("open");render()}};
@@ -153,19 +162,20 @@ $("#cmpBtn").onclick=()=>{S.cmp=!S.cmp;S.favOnly=false;render()};$("#favBtn").on
 (()=>{const m=$("main"),t=$(".top");let y=0;m.addEventListener("scroll",()=>{const c=m.scrollTop,d=c-y;if(c<60){t.classList.remove("hide");y=c}else if(d>8){t.classList.add("hide");y=c}else if(d<-8){t.classList.remove("hide");y=c}},{passive:true})})();
 $("#menu").onclick=()=>$("#side").classList.toggle("open");
 $("#theme").onclick=()=>{const d=getComputedStyle(document.documentElement).colorScheme==="dark",n=d?"light":"dark";document.documentElement.dataset.theme=n;ls.set("id.theme",n)};
-$("#impBtn").onclick=()=>{$("#imsg").textContent=S.offers.length?`${S.offers.length} offers loaded.`:"";$("#dlg").showModal()};
+$("#impBtn").onclick=()=>{$("#imsg").textContent=S.offers.length?tr("imp_n",{n:S.offers.length}):"";$("#dlg").showModal()};
 $("#cls").onclick=()=>$("#dlg").close();
-$("#clr").onclick=()=>{S.offers=[];ls.set("id.offers",[]);$("#imsg").textContent="Cleared.";render()};
+$("#clr").onclick=()=>{S.offers=[];ls.set("id.offers",[]);$("#imsg").textContent=tr("cleared");render()};
 $("#load").onclick=()=>{try{const a=JSON.parse($("#json").value);if(!Array.isArray(a))throw 0;const ok=a.filter(valid),bad=a.length-ok.length;
 const m=new Map(S.offers.map(o=>[oid(o),o]));ok.forEach(o=>m.set(oid(o),o));S.offers=[...m.values()];ls.set("id.offers",S.offers);
-$("#imsg").textContent=`Loaded ${ok.length} offers${bad?`, rejected ${bad} (missing price, dates, source or updatedAt)`:""}.`;render()}catch(e){$("#imsg").textContent="Invalid JSON."}};
-render();
+$("#imsg").textContent=`${tr("loaded",{n:ok.length})}${bad?tr("rej",{b:bad}):""}.`;render()}catch(e){$("#imsg").textContent=tr("invalid")}};
+$("#lang").onclick=()=>{LANG=LANG==="it"?"en":"it";ls.set("id.lang",LANG);applyLang();render()};
+applyLang();render();
 fetch("offers.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{const a=Array.isArray(j)?j:(j&&j.offers)||[];const ok=a.filter(valid);if(!ok.length)return;const m=new Map(S.offers.map(o=>[oid(o),o]));ok.forEach(o=>m.set(oid(o),o));S.offers=[...m.values()];ls.set("id.offers",S.offers);if(!S.offers.some(o=>o.kind!=="observed"))S.tab="recent";render()}).catch(()=>{});
 // ---- Live products: Open Prices API (Open Food Facts, ODbL) ----
 const API="https://prices.openfoodfacts.org/api/v1/prices";
 const RX={lidl:/lidl/i,eurospin:/eurospin/i,conad:/conad/i,esselunga:/esselunga/i,carrefour:/carrefour/i,coop:/coop/i,aldi:/\baldi\b/i,md:/^md\b/i,pam:/\bpam\b/i,tigros:/tigros/i,bennet:/bennet/i};
 async function live(){
- S.status="Loading live prices…";render();let n=0,fail=0;const m=new Map(S.offers.map(o=>[oid(o),o]));
+ S.status={k:"loading"};render();let n=0,fail=0;const m=new Map(S.offers.map(o=>[oid(o),o]));
  await Promise.all(STORES.flatMap(s=>["","&price_is_discounted=true"].map(async x=>{try{
   const r=await fetch(`${API}?location__osm_name__contains=${encodeURIComponent(s.name)}&location__osm_address_country_code=IT&order_by=-date&size=100${x}`);
   if(!r.ok)throw new Error(r.status);const j=await r.json();
@@ -178,7 +188,7 @@ async function live(){
  }catch(e){fail++}})));
  S.offers=[...m.values()];ls.set("id.offers",S.offers);
  if(n&&!S.offers.some(o=>o.kind!=="observed"))S.tab="recent";
- S.status=fail===STORES.length*2?"Live API unreachable (network/CORS)":(fail?`${fail} requests failed`:"");
+ S.status=fail===STORES.length*2?{k:"unreach"}:(fail?{k:"failed",v:{n:fail}}:null);
  render();
 }
 live();
